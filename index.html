@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elysian’s Library</title>
+<meta name="claude:search" content="An online bookshelf for novels. Readers tap a book spine to see its summary and read its chapters, or search by title and genre. It looks like a soft twilight library shelf.">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f8;--card:#fff;--ink:#242240;--soft:#5d5a7c;--accent:#5b4791;--on:#fff;--wood:#8a6a52;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17162a;--card:#222039;--ink:#ecebfa;--soft:#aeabcc;--accent:#c3b1f5;--on:#1d1a33;--wood:#6d5241;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17162a;--card:#222039;--ink:#ecebfa;--soft:#aeabcc;--accent:#c3b1f5;--on:#1d1a33;--wood:#6d5241;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.65 'Source Serif 4',Georgia,serif}
+main{max-width:42rem;margin:auto;padding:2.5rem 1.1rem}
+h1,h2{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.2;margin:0 0 .4rem}
+h1{font-size:clamp(2.2rem,10vw,3.6rem)}
+p{margin:.3rem 0 1rem}.soft{color:var(--soft)}
+input{width:100%;font:inherit;padding:.7rem .9rem;border:1px solid var(--soft);border-radius:.4rem;background:var(--card);color:var(--ink)}
+.shelf{display:flex;align-items:flex-end;gap:.45rem;overflow-x:auto;padding:1.8rem .5rem 0;border-bottom:.8rem solid var(--wood)}
+.spine{flex:0 0 3.6rem;border:0;border-radius:.3rem .3rem 0 0;color:#fff;font:1rem Marcellus,Georgia,serif;writing-mode:vertical-rl;padding:.8rem 0;cursor:pointer}
+.spine[aria-pressed="true"]{transform:translateY(-.8rem)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+article{background:var(--card);border-radius:.5rem;padding:1.3rem;margin-top:1.5rem}
+.ch{font:inherit;border:1px solid var(--accent);background:none;color:var(--accent);border-radius:2rem;padding:.35rem 1rem;margin:0 .4rem .4rem 0;cursor:pointer}
+.ch[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+</style>
+</head>
+<body>
+<main>
+<h1>Elysian’s Library</h1>
+<p class="soft">A quiet shelf of stories. Pick a book and stay a while.</p>
+<input id="q" type="search" placeholder="Search by title or genre" aria-label="Search by title or genre">
+<div class="shelf" id="shelf"></div>
+<article id="book" aria-live="polite"></article>
+</main>
+<script>
+// Edit this list to add your own books and chapters
+const books=[
+{t:"Your First Novel",g:"Romance",c:"#6d4c8f",h:15,d:"Write a short summary of your story here.",ch:["The first chapter goes here.","The second chapter goes here."]},
+{t:"Your Second Novel",g:"Fantasy",c:"#2f6673",h:13,d:"Tell readers what this book is about.",ch:["The first chapter goes here."]},
+{t:"Your Third Novel",g:"Historical",c:"#8c4a54",h:16,d:"Add the summary for your third book.",ch:["The first chapter goes here."]},
+{t:"Coming Soon",g:"Mystery",c:"#4d567f",h:12,d:"A new story is on the way.",ch:[]}
+];
+const $=id=>document.getElementById(id);
+let cur=0;
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function shelf(){
+ const q=$("q").value.toLowerCase();
+ const list=books.filter(b=>(b.t+" "+b.g).toLowerCase().includes(q));
+ $("shelf").replaceChildren(...list.map(b=>{
+  const s=el("button",b.t,"spine");s.style.background=b.c;s.style.height=b.h+"rem";
+  s.setAttribute("aria-pressed",books.indexOf(b)===cur);
+  s.onclick=()=>{cur=books.indexOf(b);shelf();show()};return s}));
+ if(!list.length)$("shelf").append(el("p","No books match. Try another word.","soft"));
+}
+function show(){
+ const b=books[cur],text=el("p",""),row=el("div","");
+ b.ch.forEach((c,i)=>{const n=el("button","Chapter "+(i+1),"ch");n.setAttribute("aria-pressed","false");
+  n.onclick=()=>{row.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===n));text.textContent=c};row.append(n)});
+ if(!b.ch.length)text.textContent="No chapters yet.";
+ $("book").replaceChildren(el("h2",b.t),el("p",b.g,"soft"),el("p",b.d),row,text);
+}
+$("q").oninput=shelf;shelf();show();
+</script>
+</body>
+</html>
